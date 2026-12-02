@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ransomware Simulator 1.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:#edf4ff;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:22px;background:#17263b;
+ border-bottom:1px solid #344963
+}
+h1{margin:0;color:#43b9ff}
+header p{color:#a9bbd0}
+main{max-width:900px;margin:25px auto;padding:15px}
+.card{
+ background:#142238;border:1px solid #344963;
+ border-radius:12px;padding:20px;margin-bottom:18px
+}
+h2{font-size:19px;margin-top:0}
+button{
+ background:#168bd0;color:white;border:0;
+ padding:13px 18px;border-radius:7px;
+ font-weight:bold;cursor:pointer;margin:5px 3px
+}
+button:disabled{opacity:.5}
+.danger{background:#b83b48}
+.stats{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px
+}
+.stat{
+ background:#0b1729;padding:15px;border-radius:8px
+}
+.number{font-size:25px;color:#43b9ff;font-weight:bold}
+#log{
+ background:#081321;padding:15px;border-radius:8px;
+ min-height:130px;max-height:260px;overflow:auto;
+ font-size:13px;line-height:1.8
+}
+.note{
+ color:#ffc45c;background:#302717;
+ padding:12px;border-radius:8px
+}
+footer{text-align:center;color:#8295af;padding:20px}
+@media(max-width:450px){
+ main{padding:10px}
+ .stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Ransomware Simulator 1.0</h1>
+<p>Safe Ransomware Behaviour Testing Laboratory</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Simulator Dashboard</h2>
+<p>Generate harmless test files and simulate suspicious
+file activity for cybersecurity research.</p>
+<div class="note">
+<strong>Safety mode:</strong> This simulator only creates
+and downloads harmless test files. It does not encrypt,
+damage or modify your personal documents.
+</div>
+</div>
+
+<div class="card">
+<h2>Simulation Statistics</h2>
+<div class="stats">
+<div class="stat">
+<div class="number" id="files">0</div>
+<small>Generated files</small>
+</div>
+<div class="stat">
+<div class="number" id="events">0</div>
+<small>Simulated events</small>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Test File Generator</h2>
+<p>Create harmless sample files for RansomGuard.</p>
+<button onclick="generateFiles()">Generate 5 Test Files</button>
+<button onclick="downloadNote()">Generate Fake Ransom Note</button>
+<button onclick="downloadLog()">Download Activity Log</button>
+</div>
+
+<div class="card">
+<h2>Simulation Activity</h2>
+<div id="log">System ready. Waiting for simulation.</div>
+</div>
+
+<div class="card">
+<h2>Testing Instructions</h2>
+<p>1. Generate the harmless test files.</p>
+<p>2. Download the files to your device.</p>
+<p>3. Upload them individually to RansomGuard.</p>
+<p>4. Record which suspicious indicators are detected.</p>
+<p>5. Compare the results with the activity log.</p>
+</div>
+
+</main>
+
+<footer>
+Ransomware Simulator 1.0 | Educational Research Project
+</footer>
+
+<script>
+let fileCount=0;
+let eventCount=0;
+let activity=[];
+
+function record(message){
+ const time=new Date().toLocaleTimeString();
+ const entry=time+" - "+message;
+ activity.push(entry);
+
+ const log=document.getElementById("log");
+ const line=document.createElement("div");
+ line.textContent=entry;
+ log.appendChild(line);
+ log.scrollTop=log.scrollHeight;
+
+ eventCount++;
+ document.getElementById("events").textContent=eventCount;
+}
+
+function downloadFile(name,content){
+ const blob=new Blob([content],{type:"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download=name;
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function generateFiles(){
+ const samples=[
+  ["normal_document.txt","Harmless document for security testing."],
+  ["test_locked.txt","Harmless simulated suspicious file."],
+  ["encrypted_sample.txt","This is not encrypted. It is a test sample."],
+  ["system_backup.txt","Harmless backup test content."],
+  ["security_test.txt","RansomGuard educational test file."]
+ ];
+
+ samples.forEach((sample,index)=>{
+  setTimeout(()=>{
+   downloadFile(sample[0],sample[1]);
+   fileCount++;
+   document.getElementById("files").textContent=fileCount;
+   record("Generated harmless test file: "+sample[0]);
+  },index*700);
+ });
+}
+
+function downloadNote(){
+ const note=
+ "SIMULATED RANSOMWARE ALERT\n\n"+
+ "This is a harmless educational test file.\n"+
+ "No files have been encrypted or damaged.\n"+
+ "Use this sample to test security detection systems.\n";
+ downloadFile("SIMULATED_README.txt",note);
+ record("Generated simulated ransom-note test file.");
+}
+
+function downloadLog(){
+ const content=
+ "RANSOMWARE SIMULATOR ACTIVITY REPORT\n"+
+ "Educational simulation only\n\n"+
+ activity.join("\n");
+ downloadFile("simulation_activity.txt",content);
+ record("Activity report requested.");
+}
+</script>
+</body>
+</html>
